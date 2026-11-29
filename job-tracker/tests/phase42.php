@@ -24,10 +24,10 @@ call('GET', '/invoices');
 call('POST', '/invoices', ['carrier' => 'KEN', 'driver' => 'Dan']);
 call('POST', '/invoices', ['company' => 'Prime']);
 $page = call('GET', '/invoices/driver')->body();
-check(str_contains($page, 'DI-1') && !str_contains($page, 'CI-1') && str_contains($page, 'New invoice') && !str_contains($page, 'id="inv-type"'), 'Invoice / Driver lists only driver invoices, has a New invoice button and no type box');
+check(str_contains($page, '>DI-1</a>') && !str_contains($page, '>CI-1</a>') && str_contains($page, 'New invoice') && !str_contains($page, 'id="inv-type"'), 'Invoice / Driver lists only driver invoices, has a New invoice button and no type box');
 $page = call('GET', '/invoices/company')->body();
-check(str_contains($page, 'CI-1') && !str_contains($page, 'DI-1') && str_contains($page, '/invoices/new?type=CI'), 'Invoice / Company lists only company invoices');
-check(str_contains(call('GET', '/invoices')->body(), 'DI-1') && str_contains(call('GET', '/invoices')->body(), 'CI-1'), 'the list of all invoices still works');
+check(str_contains($page, '>CI-1</a>') && !str_contains($page, '>DI-1</a>') && str_contains($page, '/invoices/new?type=CI'), 'Invoice / Company lists only company invoices');
+check(str_contains(call('GET', '/invoices')->body(), '>DI-1</a>') && str_contains(call('GET', '/invoices')->body(), '>CI-1</a>'), 'the list of all invoices still works');
 
 section('Typing a driver invoice');
 $form = call('GET', '/invoices/new', [], ['type' => 'DI'])->body();
