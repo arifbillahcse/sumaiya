@@ -49,7 +49,9 @@ check($shows($p, 'DI-1') && !$shows($p, 'DI-2') && $shows($p, 'CI-1'), 'Driver =
 $p = $q(['company' => 'Next']);
 check($shows($p, 'DI-1') && !$shows($p, 'DI-2') && !$shows($p, 'CI-1'), 'Company = Next: only the invoice with a Next line');
 $p = $q(['company' => 'prime']);
-check(!$shows($p, 'DI-1') && $shows($p, 'DI-2') && $shows($p, 'CI-1'), 'Company = prime (letter case does not matter)');
+check($shows($p, 'DI-1') && $shows($p, 'DI-2') && $shows($p, 'CI-1'), 'Company = prime (letter case does not matter): all three have a Prime line');
+$p = $q(['company' => 'NEXT']);
+check($shows($p, 'DI-1') && !$shows($p, 'DI-2'), 'Company = NEXT finds the Next line whatever the letter case');
 $p = $q(['customer' => 'bob']);
 check($shows($p, 'DI-1') && !$shows($p, 'DI-2') && !$shows($p, 'CI-1'), 'Customer = bob');
 $p = $q(['phone' => '888']);
@@ -59,7 +61,8 @@ check($shows($q(['driver' => 'Joe'], '/invoices/driver'), 'DI-1') && !$shows($q(
 $p = call('GET', '/invoices/company')->body();
 check(str_contains($p, '<option value="Joe"') && str_contains($p, '<option value="Prime"') && str_contains($p, 'name="customer"') && str_contains($p, 'name="phone"'), 'the Company and Driver drop-downs list the names on the invoices; the customer and phone boxes are there');
 check(str_contains($q(['company' => 'Prime', 'q' => '', 'status' => ''], '/invoices/company'), '<option value="Prime" selected>'), 'the chosen name stays selected');
-check(str_contains(call('GET', '/invoices/export', [], ['kind' => 'summary', 'company' => 'Next'])->body(), 'DI-1') && !str_contains(call('GET', '/invoices/export', [], ['kind' => 'summary', 'company' => 'Next'])->body(), 'DI-2'), 'the export follows the same filters');
+$csvText = call('GET', '/invoices/export', [], ['kind' => 'summary', 'company' => 'Next'])->content();
+check(str_contains($csvText, 'DI-1') && !str_contains($csvText, 'DI-2') && !str_contains($csvText, 'CI-1'), 'the export follows the same filters');
 
 section('Companies: phone search and City column');
 call('GET', '/companies');
