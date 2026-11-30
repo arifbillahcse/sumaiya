@@ -72,8 +72,8 @@ foreach ([['mile_start', 'abc', 'a mile start that is not a number'], ['mile_end
     call('POST', '/trips', $copy);
     check((int) Database::fetchValue("SELECT COUNT(*) FROM trips WHERE trip_number = 'MI-X'") === 0, 'refused: ' . $label);
 }
+call('GET', '/trips'); // a refused form leaves its typed values flashed for the next page; this one reads them away
 $edit = call('GET', "/trips/{$tid}/edit")->body();
-file_put_contents('/tmp/claude-0/p51-edit.html', $edit);
 check(preg_match('~name="mile_start" value="10000(\.00)?"~', $edit) === 1 && preg_match('~name="rows\[0\]\[gallon\]" value="30(\.5|\.50)?"~', $edit) === 1, 'the edit form shows the saved mileage and gallons');
 $current = Database::fetchOne('SELECT updated_at FROM trips WHERE id = ?', [$tid]);
 $post2 = $post;
