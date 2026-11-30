@@ -48,9 +48,10 @@ final class TripExportService
         }
         if ($money) {
             $columns += self::MONEY_LABELS;
-            $columns += self::COLLECTED_LABELS;
         }
-        return $columns + ['remark' => 'Remarks', 'foreman_name' => 'Foreman Name'];
+        $columns += ['remark' => 'Remarks', 'foreman_name' => 'Foreman Name'];
+        // v1.34.0: the new columns go last, so the positions of the columns people already use do not move.
+        return $money ? $columns + self::COLLECTED_LABELS : $columns;
     }
 
     public function tooLarge(TripCriteria $criteria): bool
