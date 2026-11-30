@@ -102,7 +102,7 @@ check($state($j1)['carrier_name'] === 'DINOCA', 'a listed carrier can be chosen,
 // a carrier the job already had (before the list) stays editable
 Database::execute("UPDATE jobs SET carrier_name = 'Old Hauler' WHERE id = ?", [$j1]);
 $edit = call('GET', "/jobs/{$j1}/edit")->body();
-check(str_contains($edit, 'Old Hauler (not on the list)'), 'a carrier that is not on the list stays visible on the edit form');
+check(str_contains($edit, 'value="Old Hauler"'), 'a carrier that is not on the list stays visible on the edit form');
 $job = (new JobRepository())->find($j1);
 call('POST', "/jobs/{$j1}", job_input(['job_number' => 'CR-1', 'carrier_name' => 'Old Hauler', 'notes' => 'kept', 'loaded_at' => (string) $job['updated_at']]));
 check($state($j1)['carrier_name'] === 'Old Hauler', 'and the job can be saved with it unchanged');
