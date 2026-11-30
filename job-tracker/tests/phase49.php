@@ -60,7 +60,7 @@ call('POST', '/invoices/' . $id . '/company-invoices');
 $ci = Database::fetchOne("SELECT id FROM invoices WHERE type = 'CI' ORDER BY id DESC LIMIT 1");
 check($ci !== null && number_format((float) InvoiceService::lines((int) $ci['id'])[0]['original'], 2, '.', '') === '700.00', 'a company invoice made from it keeps the line\'s Original');
 $csv = call('GET', '/invoices/export', [], ['kind' => 'lines'])->content();
-check(str_contains($csv, 'Bal. Due,Original,Remarks') && str_contains($csv, ',700.00,'), 'the lines CSV has an Original column');
+check(str_contains($csv, '"Bal. Due",Original,Remarks') && str_contains($csv, ',700.00,'), 'the lines CSV has an Original column');
 $old = [
     'companies' => [], 'drivers' => [], 'exact' => true,
     'invoices' => [[
