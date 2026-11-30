@@ -33,7 +33,7 @@ check(InvoiceService::number($d['recent'][0]) === 'CI-1' && InvoiceService::numb
 check($d['recent'][1]['customers'] === ['Ann Lee', 'Bob Ray'] && (int) $d['recent'][1]['line_count'] === 2, 'each has its jobs and its customers');
 
 $page = call('GET', '/dashboard')->body();
-$flat = trim(preg_replace('/\s+/', ' ', strip_tags($page)) ?? '');
+$flat = trim(preg_replace('/\s+/u', ' ', str_replace("\u{A0}", ' ', html_entity_decode(strip_tags($page)))) ?? '');
 check(str_contains($flat, 'Dashboard Overview') && str_contains($flat, 'Recent Invoices'), 'the dashboard has Dashboard Overview and Recent Invoices');
 check(preg_match('~jt-ovw-blue" href="/companies"><span class="jt-ovw-n">2</span><span class="jt-ovw-l">Total Companies~', $page) === 1, 'a blue card: 2 Total Companies, opens Companies');
 check(preg_match('~jt-ovw-green" href="/drivers"><span class="jt-ovw-n">1</span><span class="jt-ovw-l">Total Drivers~', $page) === 1, 'a green card: 1 Total Drivers, opens Drivers');
