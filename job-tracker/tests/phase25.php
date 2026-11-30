@@ -28,7 +28,7 @@ fresh_session();
 Clock::fake('2026-11-16');
 $admin = make_user('Admin', 'p25-admin@example.com');
 sign_in($admin);
-check(str_contains(call('GET', '/settings')->body(), 'name="carriers"'), 'the Settings page has a Carriers box');
+check(str_contains(call('GET', '/settings')->body(), 'href="/carriers"') && !str_contains(call('GET', '/settings')->body(), 'name="carriers"'), 'the Settings page points to the Carriers page (no list box any more)');
 $post = static function (string $carriers) {
     return call('POST', '/settings', ['carriers' => $carriers] + SettingsService::editable());
 };
@@ -47,7 +47,7 @@ $status = static fn (int $id, array $post): mixed => call('POST', "/jobs/{$id}/s
 $state = static fn (int $id): array => Database::fetchAll('SELECT status, carrier_name, driver_name, driver_phone, loaded_date FROM jobs WHERE id = ?', [$id])[0];
 
 // 1. list empty: one click, as before
-$set = static fn (string $v) => Database::execute("UPDATE settings SET setting_value = ? WHERE setting_key = 'carriers'", [$v]);
+$set = static fn (string $v) => set_carriers($v);
 SettingsService::flush();
 $set('');
 SettingsService::flush();
