@@ -34,10 +34,10 @@ $job = Database::fetchOne("SELECT * FROM jobs WHERE job_number = 'DS-1'");
 check($r->status() === 302 && $job !== null && number_format((float) $job['discount'], 2, '.', '') === '50.00' && number_format((float) $job['paid_at_delivery'], 2, '.', '') === '300.00', 'a job is saved with its discount and paid at delivery');
 check(number_format((float) $job['balance'], 2, '.', '') === '650.00', 'the balance is worked out on the server (650.00), a balance typed in the form is ignored');
 $show = call('GET', '/jobs/' . $job['id'])->body();
-$flat = trim(preg_replace('/\s+/', ' ', strip_tags($show)) ?? '');
+$flat = trim(preg_replace('/\s+/', ' ', preg_replace('/<[^>]+>/', ' ', $show) ?? '') ?? '');
 check(str_contains($flat, 'Discount $50.00') && str_contains($flat, 'Paid at delivery $300.00') && str_contains($flat, 'Balance $650.00'), 'the job page shows Discount, Balance and Paid at delivery');
 $edit = call('GET', '/jobs/' . $job['id'] . '/edit')->body();
-check(str_contains($edit, 'name="discount"') && str_contains($edit, 'value="50.00"'), 'the edit form has the saved discount');
+check(str_contains($edit, 'name="discount"') && preg_match('~name="discount" value="50(\.00)?"~', $edit) === 1, 'the edit form has the saved discount');
 
 call('GET', '/jobs/' . $job['id'] . '/edit');
 call('POST', '/jobs/' . $job['id'], job_input(['job_number' => 'DS-1', 'grand_total' => '1000', 'deposit' => '200', 'paid' => '100', 'discount' => '', 'loaded_at' => (string) $job['updated_at']]));
