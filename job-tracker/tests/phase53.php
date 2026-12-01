@@ -46,7 +46,7 @@ call('POST', "/jobs/{$j4}/status", ['to' => 'staged', 'carrier_name' => 'x']);
 $job = (new JobRepository())->find($j4);
 call('GET', "/jobs/{$j4}/edit");
 call('POST', "/jobs/{$j4}", job_input(['job_number' => 'CL-4', 'carrier_name' => 'Acme Haulers', 'loaded_at' => (string) $job['updated_at']]));
-check($link($j4) === $acme, 'changing the carrier on the edit form moves the link to the new carrier');
+check($link($j4) === (int) CarrierService::findByName('Acme Haulers')['id'], 'changing the carrier on the edit form moves the link to the new carrier');
 $job = (new JobRepository())->find($j4);
 call('GET', "/jobs/{$j4}/edit");
 call('POST', "/jobs/{$j4}", job_input(['job_number' => 'CL-4', 'carrier_name' => 'Brand New Carrier', 'loaded_at' => (string) $job['updated_at']]));
@@ -73,7 +73,8 @@ call('POST', "/carriers/{$later}/delete");
 check($link($j5) === null && $name($j5) === 'Later Co', 'removing a carrier from the list unlinks its jobs; they keep the name');
 
 section('Carrier link: import, legacy list, checks');
-set_carriers("Imported Co");
+Database::execute("UPDATE settings SET setting_value = 'Imported Co' WHERE setting_key = 'carriers'");
+\App\Services\SettingsService::flush();
 $j6 = mk_job(['job_number' => 'CL-6', 'status' => 'in_transit', 'carrier_name' => 'IMPORTED CO']);
 Database::execute('UPDATE jobs SET carrier_id = NULL WHERE id = ?', [$j6]);
 \App\Services\CarrierList::all(); // the old Settings list is copied into the table and its jobs are linked
@@ -81,6 +82,6 @@ check($link($j6) === (int) CarrierService::findByName('Imported Co')['id'], 'a c
 Database::execute('UPDATE jobs SET carrier_id = NULL WHERE id = ?', [$j1]);
 $rows = array_column(DeployCheck::run(), null, 'label');
 check(($rows['Jobs whose carrier is in the list but not linked to it']['level'] ?? '') === 'warn' && ($rows['Job list with carrier_id=1']['level'] ?? '') === 'ok', 'verify warns when a job is not linked to a carrier that is in the list, and runs the carrier filter');
-check(CarrierService::relinkJobs() >= 1 && $link($j1) === $acme, 'relinking fills the missing link');
+check(CarrierService::relinkJobs() >= 1 && $link($j1) === (int) CarrierService::findByName('Acme Haulers')['id'], 'relinking fills the missing link');
 $rows = array_column(DeployCheck::run(), null, 'label');
 check(($rows['Jobs whose carrier is in the list but not linked to it']['level'] ?? '') === 'ok' && ($rows['Jobs linked to a carrier that is not in the list']['level'] ?? '') === 'ok', 'after that both carrier checks are ok');
