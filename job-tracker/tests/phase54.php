@@ -19,7 +19,7 @@ fresh_session();
 Clock::fake('2026-11-28');
 $admin = make_user('Admin', 'p54-admin@example.com');
 sign_in($admin);
-set_carriers('');
+set_carriers('KEN');
 $now = gmdate('Y-m-d H:i:s');
 Database::execute("INSERT INTO drivers (name, role, created_at, updated_at) VALUES ('Hasan', 'driver', ?, ?), ('Joe', 'foreman', ?, ?)", [$now, $now, $now, $now]);
 $hasan = (int) DriverService::findByName('Hasan')['id'];
@@ -38,9 +38,8 @@ check($link($j2) === null && $name($j2) === 'Nobody Known' && $link($j3) === nul
 
 section('Driver link: it follows the job');
 $j4 = mk_job(['job_number' => 'DL-4', 'status' => 'booked']);
-call('POST', "/jobs/{$j4}/status", ['to' => 'in_transit', 'driver_name' => 'joe']);
-check($link($j4) === $joe, 'moving a job on with a driver (a foreman here) links it');
-call('POST', "/jobs/{$j4}/status", ['to' => 'staged']);
+call('POST', "/jobs/{$j4}/status", ['to' => 'staged', 'carrier_name' => 'KEN', 'driver_name' => 'joe']);
+check($link($j4) === $joe, 'staging a job with a driver (a foreman here) links it');
 $job = (new JobRepository())->find($j4);
 call('GET', "/jobs/{$j4}/edit");
 call('POST', "/jobs/{$j4}", job_input(['job_number' => 'DL-4', 'driver_name' => 'Hasan', 'loaded_at' => (string) $job['updated_at']]));
