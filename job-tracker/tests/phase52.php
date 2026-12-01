@@ -25,6 +25,7 @@ $j3 = mk_job(['job_number' => 'RL-3', 'status' => 'in_transit', 'carrier_name' =
 $edit = call('GET', "/jobs/{$j}/edit")->body();
 check(str_contains($edit, '+ Add a new carrier') && str_contains($edit, 'href="/carriers/create"') && str_contains($edit, 'target="_blank"'), 'the Carrier box on a job has a visible "+ Add a new carrier" link (it opens in a new tab, so the typed job form is not lost)');
 check(preg_match('~<input[^>]*class="[^"]*jt-combo[^"]*"[^>]*name="carrier_name"~', $edit) === 1 || preg_match('~<input[^>]*name="carrier_name"[^>]*class="[^"]*jt-combo~', $edit) === 1 || str_contains($edit, 'jt-combo'), 'the Carrier box is marked as a type-or-pick box (chevron)');
+set_carriers('KEN'); // with an empty list a move to Stage is one click and has no dialog
 $stage = call('GET', '/jobs/' . mk_job(['job_number' => 'RL-4']))->body();
 check(str_contains($stage, 'id="statusModal-staged-carrier"') && str_contains($stage, '+ Add a new carrier with its details'), 'the Stage dialog has the same link');
 $css = (string) file_get_contents(BASE_PATH . '/public/assets/css/app.css');
